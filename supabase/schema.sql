@@ -186,3 +186,25 @@ alter table facilities add column if not exists teacher_notice text;
 
 -- 담당 선생님이 반려할 때 그 사유를 예약 페이지(공개)에 노출할지 선택할 수 있도록 함
 alter table reservations add column if not exists reject_reason_public boolean not null default true;
+
+-- ============================================================
+-- AI 융합교실 추가 (승인형 시설, 도서관·열린수업공간과 별도 담당 선생님 로그인)
+-- ============================================================
+
+insert into facilities (name, category, location, capacity, description, icon, color, sort_order, requires_approval)
+select 'AI 융합교실', '특별실', '본관 3층 (컴퓨터실 옆)', null, null, '🤖', '#7c3aed', 20, true
+where not exists (select 1 from facilities where name = 'AI 융합교실');
+
+-- 공용 교시표를 복제해 전용 교시표의 시작점으로 사용
+insert into time_slots (label, start_time, end_time, sort_order, is_active, facility_id)
+select g.label, g.start_time, g.end_time, g.sort_order, g.is_active, f.id
+from time_slots g
+cross join facilities f
+where g.facility_id is null
+  and f.name = 'AI 융합교실'
+  and not exists (
+    select 1 from time_slots t2 where t2.facility_id = f.id and t2.label = g.label
+  );
+
+-- 담당 선생님 로그인 비밀번호는 해시로 저장되므로 SQL에 넣지 않습니다.
+-- 관리자 페이지 > 시설 관리 > AI 융합교실 에서 비밀번호를 설정하세요.
