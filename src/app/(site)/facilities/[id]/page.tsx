@@ -65,7 +65,7 @@ export default async function FacilityDetailPage({
       </div>
 
       {facility.teacher_notice && (
-        <p className="mt-4 whitespace-pre-line rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        <p className="mt-4 whitespace-pre-line rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600">
           📌 담당 선생님 공지: {facility.teacher_notice}
         </p>
       )}
